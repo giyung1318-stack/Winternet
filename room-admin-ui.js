@@ -49,7 +49,8 @@
     if (error || !data) return toast('방 삭제 실패: ' + (error?.message || '방을 만든 사람만 삭제할 수 있어요.'));
     if (systemChannel) {
       try {
-        await systemChannel.send({ type: 'broadcast', event: 'room_deleted', payload: { roomId: id, deletedBy: me.id } });
+        const status = await systemChannel.send({ type: 'broadcast', event: 'room_deleted', payload: { roomId: id, deletedBy: me.id } });
+        if (status !== 'ok') console.warn('Could not notify other room participants about deletion:', status);
       } catch (broadcastError) {
         console.warn('Could not notify other room participants about deletion:', broadcastError);
       }
