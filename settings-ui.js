@@ -85,7 +85,7 @@
         if (key.startsWith('winternet.') || key === authStorageKey) storage.removeItem(key);
       }
     }
-    window.location.reload();
+    window.location.replace(location.pathname + location.search + '#welcome');
   }
 
   $('#menuToggle').addEventListener('click', () => setSidebarOpen(true));
