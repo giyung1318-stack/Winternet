@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f5f8fc"><meta name="description" content="Winternet — 조용하고 포근한 나만의 대화 공간">
-  <title>Winternet — 겨울처럼 고요한 대화</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="winternet-ui.css">
+  <title>Winternet — 겨울처럼 고요한 대화</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="winternet-ui.css"><link rel="stylesheet" href="room-code-ui.css">
 </head>
 <body>
   <div class="app-shell">
@@ -19,13 +19,14 @@
       <div class="sidebar-bottom"><div class="privacy-note"><span class="lock-icon">◇</span><span><strong>대화 내용은 이 기기에 저장</strong><small>실시간 전송 뒤 서버에 보관하지 않아요</small></span></div><button class="settings-link" id="exportAll">↓　모든 대화 내보내기</button><div class="version">WINTERNET <span>·</span> 작은 겨울의 연결</div></div>
     </aside>
     <main class="main-panel">
-      <header class="topbar"><div class="breadcrumbs">메시지 <span>/</span> <strong id="crumbName">민서</strong></div><div class="top-actions"><span class="connection"><i class="online-dot"></i> 연결됨</span><button class="icon-button" id="exportCurrent" title="대화 내보내기" aria-label="대화 내보내기">↥</button><button class="icon-button" id="chatInfo" title="대화 정보" aria-label="대화 정보">ⓘ</button></div></header>
+      <header class="topbar"><div class="breadcrumbs">메시지 <span>/</span> <strong id="crumbName">대화방을 선택하세요</strong></div><div class="top-actions"><span class="connection"><i class="online-dot"></i> 연결됨</span><button class="icon-button" id="exportCurrent" title="대화 내보내기" aria-label="대화 내보내기">↥</button><button class="icon-button" id="chatInfo" title="대화 정보" aria-label="대화 정보">ⓘ</button></div></header>
+      <div class="room-invite" id="roomInviteBar" hidden><div><strong>초대 코드</strong><small>친구가 ‘방 참가’에서 이 코드를 붙여 넣으면 돼요.</small></div><code id="inviteCodeText"></code><button id="copyInviteCode" type="button">코드 복사</button><button id="hideInviteCode" type="button" aria-label="코드 숨기기">×</button></div>
       <section class="conversation" id="conversation"><div class="day-divider"><span>오늘</span></div><div class="messages" id="messages"></div></section>
       <div class="composer-area"><div class="composer-hint">메시지 기록은 이 브라우저에만 저장됩니다</div><form id="messageForm" class="composer"><button type="button" class="attach-button" id="attach" aria-label="첨부 기능 안내">＋</button><textarea id="messageInput" rows="1" placeholder="메시지를 입력하세요" aria-label="메시지 입력"></textarea><button class="send-button" type="submit" aria-label="보내기">↑</button></form><div class="composer-footer"><span>Enter로 보내기 · Shift + Enter로 줄바꿈</span><span>Winternet <b>❄</b></span></div></div>
     </main>
-    <aside class="details-panel"><div class="details-head"><span>대화 정보</span><button class="icon-button" id="closeDetails" aria-label="정보 닫기">×</button></div><div class="contact-card"><div class="avatar contact-avatar">민</div><h2>민서</h2><p><i class="online-dot"></i> 지금 온라인</p><span class="contact-tag">나의 친구</span></div><div class="detail-divider"></div><div class="detail-block"><span class="detail-label">대화 시작</span><strong>오늘부터</strong></div><div class="detail-block"><span class="detail-label">저장 위치</span><strong>내 브라우저 <span class="tiny-lock">◇</span></strong><small>이 기기의 브라우저 저장 공간에 기록됩니다.</small></div><div class="detail-actions"><button id="exportDetail">↓　대화 내보내기</button><button class="danger-button" id="clearChat">대화 기록 지우기</button></div><div class="details-foot">작고 다정한 연결,<br>Winternet에서.</div></aside>
+    <aside class="details-panel"><div class="details-head"><span>대화 정보</span><button class="icon-button" id="closeDetails" aria-label="정보 닫기">×</button></div><div class="contact-card"><div class="avatar contact-avatar">❄</div><h2>대화방을 선택하세요</h2><p>아직 표시할 친구나 대화방이 없어요</p><span class="contact-tag">Winternet</span></div><div class="detail-divider"></div><div class="detail-block"><span class="detail-label">저장 위치</span><strong>이 브라우저 <span class="tiny-lock">◇</span></strong><small>메시지 내용은 이 기기에만 저장됩니다.</small></div><div class="detail-actions"><button id="exportDetail">↓　대화 내보내기</button><button class="danger-button" id="clearChat">이 기기의 대화 기록 지우기</button></div><div class="details-foot">작고 다정한 연결,<br>Winternet에서.</div></aside>
   </div>
   <div class="toast" id="toast" role="status"></div><dialog id="nameDialog"><form method="dialog" class="dialog-card"><span class="dialog-kicker">내 프로필</span><h2>어떻게 불러드릴까요?</h2><p>짧은 닉네임을 정해보세요.</p><input id="nameInput" maxlength="18" placeholder="닉네임"><div class="dialog-actions"><button value="cancel" class="cancel-button">취소</button><button id="saveName" value="default" class="primary-button">저장</button></div></form></dialog>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script><script src="room-code-ui.js"></script>
 </body></html>
 
