@@ -23,6 +23,9 @@ jobs:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: winternet-site
           path: .
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: winternet-site
