@@ -29,7 +29,10 @@
     }
     document.querySelector('#copyInviteCode').textContent = '복사했어요 ✓';
   });
-  document.querySelector('#hideInviteCode').addEventListener('click', () => { bar.hidden = true; });
+  document.querySelector('#hideInviteCode').addEventListener('click', () => {
+    bar.hidden = true;
+    localStorage.removeItem('winternet.last-invite-code');
+  });
   const saved = localStorage.getItem('winternet.last-invite-code');
   if (saved) show(saved);
 })();
