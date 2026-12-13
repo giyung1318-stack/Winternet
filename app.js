@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), db=supabase.createClient(WINTERNET_CONFIG.supabaseUrl,WINTERNET_CONFIG.supabasePublishableKey);
-const STORE='winternet.local.v3';let me=null,active=null,roomChannel=null,model={nickname:'',rooms:[],friends:[],messages:{}};
+const STORE='winternet.local.v3';const nativePrompt=window.prompt.bind(window);window.prompt=(...args)=>nativePrompt(...args)??'';let me=null,active=null,roomChannel=null,model={nickname:'',rooms:[],friends:[],messages:{}};
 try{const saved=JSON.parse(localStorage.getItem(STORE)||'{}');model={...model,...saved}}catch{}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){localStorage.setItem(STORE,JSON.stringify(model))}
