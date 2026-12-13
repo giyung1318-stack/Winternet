@@ -31,7 +31,7 @@ alter table public.win_rooms enable row level security;
 alter table public.win_room_members enable row level security;
 alter table public.win_friends enable row level security;
 grant select,insert,update on public.win_profiles to authenticated;
-grant select,insert on public.win_rooms to authenticated;
+grant select,insert,delete on public.win_rooms to authenticated;
 grant select,insert,delete on public.win_room_members to authenticated;
 grant select,insert,delete on public.win_friends to authenticated;
 
@@ -45,6 +45,8 @@ drop policy if exists "room members can view room" on public.win_rooms;
 create policy "room members can view room" on public.win_rooms for select to authenticated using(created_by=(select auth.uid()) or exists(select 1 from public.win_room_members m where m.room_id=id and m.user_id=(select auth.uid())));
 drop policy if exists "signed users create rooms" on public.win_rooms;
 create policy "signed users create rooms" on public.win_rooms for insert to authenticated with check(created_by=(select auth.uid()));
+drop policy if exists "room creator can delete" on public.win_rooms;
+create policy "room creator can delete" on public.win_rooms for delete to authenticated using(created_by=(select auth.uid()));
 create or replace function public.is_win_room_member(p_room_id uuid,p_user_id uuid) returns boolean
 language sql stable security definer set search_path=''
 as $$ select exists(select 1 from public.win_room_members m where m.room_id=p_room_id and m.user_id=p_user_id); $$;
@@ -61,6 +63,8 @@ drop policy if exists "users can see own memberships" on public.win_room_members
 create policy "users can see own memberships" on public.win_room_members for select to authenticated using(user_id=(select auth.uid()));
 drop policy if exists "users join themselves or invited friends" on public.win_room_members;
 create policy "users join themselves or invited friends" on public.win_room_members for insert to authenticated with check(public.can_add_win_room_member(room_id,user_id,(select auth.uid())));
+drop policy if exists "users can leave rooms" on public.win_room_members;
+create policy "users can leave rooms" on public.win_room_members for delete to authenticated using(user_id=(select auth.uid()));
 drop policy if exists "friend owner can view" on public.win_friends;
 create policy "friend owner can view" on public.win_friends for select to authenticated using(owner_id=(select auth.uid()));
 drop policy if exists "friend owner can add" on public.win_friends;
