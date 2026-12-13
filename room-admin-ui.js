@@ -47,6 +47,13 @@
     const id = room.id;
     const { data, error } = await db.from('win_rooms').delete().eq('id', id).eq('created_by', me.id).select('id').maybeSingle();
     if (error || !data) return toast('방 삭제 실패: ' + (error?.message || '방을 만든 사람만 삭제할 수 있어요.'));
+    if (systemChannel) {
+      try {
+        await systemChannel.send({ type: 'broadcast', event: 'room_deleted', payload: { roomId: id, deletedBy: me.id } });
+      } catch (broadcastError) {
+        console.warn('Could not notify other room participants about deletion:', broadcastError);
+      }
+    }
     if (roomChannel) await db.removeChannel(roomChannel);
     roomChannel = null;
     model.rooms = model.rooms.filter(item => item.id !== id);
