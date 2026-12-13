@@ -45,13 +45,22 @@ drop policy if exists "room members can view room" on public.win_rooms;
 create policy "room members can view room" on public.win_rooms for select to authenticated using(created_by=(select auth.uid()) or exists(select 1 from public.win_room_members m where m.room_id=id and m.user_id=(select auth.uid())));
 drop policy if exists "signed users create rooms" on public.win_rooms;
 create policy "signed users create rooms" on public.win_rooms for insert to authenticated with check(created_by=(select auth.uid()));
+create or replace function public.is_win_room_member(p_room_id uuid,p_user_id uuid) returns boolean
+language sql stable security definer set search_path=''
+as $$ select exists(select 1 from public.win_room_members m where m.room_id=p_room_id and m.user_id=p_user_id); $$;
+revoke all on function public.is_win_room_member(uuid,uuid) from public;
+grant execute on function public.is_win_room_member(uuid,uuid) to authenticated;
+drop policy if exists "room members can view room" on public.win_rooms;
+create policy "room members can view room" on public.win_rooms for select to authenticated using(created_by=(select auth.uid()) or public.is_win_room_member(id,(select auth.uid())));
+create or replace function public.can_add_win_room_member(p_room_id uuid,p_target_user uuid,p_actor uuid) returns boolean
+language sql stable security definer set search_path=''
+as $$ select exists(select 1 from public.win_rooms r where r.id=p_room_id and r.created_by=p_actor and (p_target_user=p_actor or exists(select 1 from public.win_friends f where f.owner_id=p_actor and f.friend_id=p_target_user))); $$;
+revoke all on function public.can_add_win_room_member(uuid,uuid,uuid) from public;
+grant execute on function public.can_add_win_room_member(uuid,uuid,uuid) to authenticated;
 drop policy if exists "users can see own memberships" on public.win_room_members;
 create policy "users can see own memberships" on public.win_room_members for select to authenticated using(user_id=(select auth.uid()));
 drop policy if exists "users join themselves or invited friends" on public.win_room_members;
-create policy "users join themselves or invited friends" on public.win_room_members for insert to authenticated with check(
-  (user_id=(select auth.uid()) and exists(select 1 from public.win_rooms r where r.id=room_id and r.created_by=(select auth.uid())))
-  or exists(select 1 from public.win_rooms r join public.win_friends f on f.owner_id=r.created_by and f.friend_id=win_room_members.user_id where r.id=room_id and f.owner_id=(select auth.uid()))
-);
+create policy "users join themselves or invited friends" on public.win_room_members for insert to authenticated with check(public.can_add_win_room_member(room_id,user_id,(select auth.uid())));
 drop policy if exists "friend owner can view" on public.win_friends;
 create policy "friend owner can view" on public.win_friends for select to authenticated using(owner_id=(select auth.uid()));
 drop policy if exists "friend owner can add" on public.win_friends;
